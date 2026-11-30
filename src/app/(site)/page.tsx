@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Arrow } from "@/components/arrow";
 import { LeadPostCard, PostCard, PostGrid } from "@/components/post-card";
+import { stringCareSlugs } from "@/lib/site";
 import { getContentCounts, getPostsBySlugs, getPublishedPosts } from "@/lib/content";
 
 const topics = [
@@ -34,20 +36,7 @@ const topics = [
   },
 ];
 
-const stringCare = [
-  "how-to-change-guitar-strings-beginners",
-  "how-to-change-guitar-strings",
-  "how-to-choose-guitar-string-gauge",
-  "coated-vs-uncoated-guitar-strings",
-];
-
-function Arrow() {
-  return (
-    <svg className="m-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 8h10M9 4l4 4-4 4" />
-    </svg>
-  );
-}
+const stringCare = stringCareSlugs;
 
 export default async function HomePage() {
   const [latest, spanish, care, counts] = await Promise.all([
