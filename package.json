@@ -11,6 +11,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed.ts",
     "admin:create": "tsx scripts/create-admin.ts",
+    "seo:audit": "tsx scripts/seo-audit.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

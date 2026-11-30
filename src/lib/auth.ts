@@ -29,5 +29,11 @@ export const auth = betterAuth({
     disableSignUp: true,
     minPasswordLength: 12,
   },
+  user: {
+    additionalFields: {
+      // WordPress role (src/lib/roles.ts). Set in /admin/users, never by the person signing in.
+      role: { type: "string", required: false, defaultValue: "subscriber", input: false },
+    },
+  },
   plugins: [nextCookies()],
 });

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { SiteHeader } from "@/components/site-header";
+import "../content-blocks.css";
 import { site } from "@/lib/site";
 
 async function CurrentYear() {
