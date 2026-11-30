@@ -3,7 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PostGrid } from "@/components/post-card";
 import { getAllPublicSlugs, getCategoryWithPosts, getPublishedBySlug, getRelatedPosts, readingMinutes } from "@/lib/content";
+import { getMenus } from "@/lib/menus";
+import { followRedirect } from "@/lib/redirect-rules";
 import { site } from "@/lib/site";
+
+// Posts are prerendered at build. When a post, menu or widget changes, its cache tag is refreshed and
+// the page is rendered again on the next request; that render needs the real URL (the header
+// highlights the current section), so the segment is allowed to block instead of streaming a shell.
+export const instant = false;
 
 export async function generateStaticParams() {
   const { posts, categories } = await getAllPublicSlugs();
@@ -65,8 +72,9 @@ export default async function SlugPage({ params }: PageProps<"/[slug]">) {
 
     // Related guides come from the post's subject (acoustic or electric), not the broad "reviews" or language buckets.
     const subjects = post.categories.map((c) => c.slug).filter((s) => s !== "reviews" && s !== "spanish");
+    const { widgets } = await getMenus();
     const related =
-      post.type === "post"
+      post.type === "post" && widgets.showRelated
         ? await getRelatedPosts(post.id, subjects.length > 0 ? subjects : post.categories.map((c) => c.slug), post.lang)
         : [];
     const es = post.lang === "es";
@@ -106,6 +114,9 @@ export default async function SlugPage({ params }: PageProps<"/[slug]">) {
                   {post.publishedAt ? <span aria-hidden="true">·</span> : null}
                   <span>{es ? `${minutes} min de lectura` : `${minutes} min read`}</span>
                 </p>
+              ) : null}
+              {widgets.affiliateDisclosure && post.contentHtml.includes('class="aff-box') ? (
+                <p className="aff-disclosure enter-line mt-4 text-[14px] text-muted">{widgets.affiliateDisclosure}</p>
               ) : null}
             </div>
             {post.featuredImage && post.type === "post" ? (
@@ -169,5 +180,7 @@ export default async function SlugPage({ params }: PageProps<"/[slug]">) {
     );
   }
 
+  // Redirect manager (Rank Math → Redirections) rules only run for URLs that would 404.
+  await followRedirect(`/${slug}`);
   notFound();
 }

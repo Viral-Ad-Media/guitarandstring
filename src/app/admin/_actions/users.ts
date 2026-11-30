@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -94,4 +94,17 @@ export async function deleteUser(id: string) {
   if (me.user.id === id) redirect("/admin/users?error=self");
   await db.delete(user).where(eq(user.id, id));
   redirect("/admin/users?message=deleted");
+}
+
+/** Users list bulk actions: change role or delete. Never touches the current user. */
+export async function bulkUsers(form: FormData) {
+  const me = await requireCap("list_users");
+  const ids = form.getAll("users").map(String).filter((id) => id && id !== me.user.id);
+  const action = String(form.get("action") ?? "");
+  if (ids.length && action.startsWith("role:")) {
+    await db.update(user).set({ role: toRole(action.slice(5)) }).where(inArray(user.id, ids));
+  } else if (ids.length && action === "delete") {
+    await db.delete(user).where(inArray(user.id, ids));
+  }
+  redirect("/admin/users?message=bulk");
 }

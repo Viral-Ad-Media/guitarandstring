@@ -207,7 +207,27 @@ export async function bulkPostAction(form: FormData) {
   const action = String(form.get("action") ?? "");
   const ids = form.getAll("post").map(Number).filter(Number.isInteger);
   const back = String(form.get("back") ?? "/admin/posts");
-  if (action === "trash") await trashPosts(ids);
+  if (action.startsWith("addcat:") || action.startsWith("rmcat:") || action === "addtags") {
+    // Bulk edit, like WordPress: add or remove a category, or add tags, on every selected post.
+    const allowed = await allowedIds(ids);
+    if (allowed.length && action === "addtags") {
+      const names = String(form.get("bulk_tags") ?? "").split(",").map((t) => t.trim()).filter(Boolean);
+      const vals = [...new Map(names.map((n) => [slugify(n), n])).entries()].filter(([s]) => s);
+      if (vals.length) {
+        await db.insert(tags).values(vals.map(([slug, name]) => ({ slug, name }))).onConflictDoNothing({ target: tags.slug });
+        const tagRows = await db.select({ id: tags.id }).from(tags).where(inArray(tags.slug, vals.map(([s]) => s)));
+        await db.insert(postTags).values(allowed.flatMap((postId) => tagRows.map((t) => ({ postId, tagId: t.id })))).onConflictDoNothing();
+      }
+    } else if (allowed.length) {
+      const categoryId = Number(action.split(":")[1]);
+      if (action.startsWith("addcat:")) {
+        await db.insert(postCategories).values(allowed.map((postId) => ({ postId, categoryId }))).onConflictDoNothing();
+      } else {
+        await db.delete(postCategories).where(and(eq(postCategories.categoryId, categoryId), inArray(postCategories.postId, allowed)));
+      }
+    }
+    updateTag(CONTENT_TAG);
+  } else if (action === "trash") await trashPosts(ids);
   else if (action === "untrash") await restorePosts(ids);
   else if (action === "delete") await deletePostsPermanently(ids);
   redirect(back.startsWith("/admin") ? back : "/admin/posts");

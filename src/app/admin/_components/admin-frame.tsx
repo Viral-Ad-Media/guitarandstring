@@ -35,14 +35,18 @@ export function AdminFrame({
   const path = usePathname();
   const router = useRouter();
   const [folded, setFolded] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  // The mobile menu stays open only on the page where it was opened.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const mobileOpen = openOn === path;
+  const setMobileOpen = (fn: (o: boolean) => boolean) => setOpenOn(fn(mobileOpen) ? path : null);
 
   useEffect(() => {
     try {
-      setFolded(localStorage.getItem("wp-admin-folded") === "1");
+      // localStorage only exists in the browser, so the saved state is applied after hydration.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (localStorage.getItem("wp-admin-folded") === "1") setFolded(true);
     } catch {}
   }, []);
-  useEffect(() => setMobileOpen(false), [path]);
 
   if (isFullscreen(path)) return <div className="wp-admin">{children}</div>;
 

@@ -82,7 +82,6 @@ export function AttachmentDetails({
 }) {
   const [draft, setDraft] = useState({ title: item.title, alt: item.alt, caption: item.caption });
   const [editing, setEditing] = useState(false);
-  useEffect(() => setDraft({ title: item.title, alt: item.alt, caption: item.caption }), [item]);
   const save = (patch: Partial<typeof draft>) => {
     const next = { ...draft, ...patch };
     setDraft(next);
@@ -173,9 +172,12 @@ export function MediaModal({
   const [tab, setTab] = useState<"upload" | "library">("library");
   const [selected, setSelected] = useState<number[]>([]);
   const [q, setQ] = useState("");
-  useEffect(() => {
+  // Start with nothing selected each time the modal opens.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) setSelected([]);
-  }, [open]);
+  }
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -241,7 +243,7 @@ export function MediaModal({
           </div>
           <div className="media-sidebar">
             {active ? (
-              <AttachmentDetails item={active} onChange={(it) => setLibrary((l) => l.map((x) => (x.id === it.id ? it : x)))} />
+              <AttachmentDetails key={active.id} item={active} onChange={(it) => setLibrary((l) => l.map((x) => (x.id === it.id ? it : x)))} />
             ) : (
               <p style={{ marginTop: 24, color: "var(--wp-muted)" }}>Select an image to see its details.</p>
             )}

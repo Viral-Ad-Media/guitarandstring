@@ -46,3 +46,15 @@ Posts, pages and categories share the root (`/best-guitar-amps-2026`, `/acoustic
 | `pnpm db:migrate` | Apply migrations |
 | `pnpm db:seed [--force]` | Load `content/` into the database |
 | `pnpm admin:create --email … --name …` | Add an admin account |
+
+## Admin dashboard
+
+`/admin` works like wp-admin: posts and pages with a block editor, a Rank Math style SEO panel
+(posts need a score of 80+ to publish, configurable in Rank Math SEO → Settings), media library,
+categories, tags, users with WordPress roles, menus, widgets, redirects, and Tools → Import/Export
+(WordPress WXR or this site's JSON).
+
+- `pnpm seo:audit` scores every article in `content/` and fails below 80.
+- When you change a file in `content/`, bump its `revision:` so the next deploy updates the database
+  copy. Posts edited in `/admin` are never overwritten, and the old text is kept as a revision.
+- Password reset emails need `RESEND_API_KEY` and `MAIL_FROM` (a sender on a domain verified in Resend).

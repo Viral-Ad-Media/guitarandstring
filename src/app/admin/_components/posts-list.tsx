@@ -110,9 +110,25 @@ export async function PostsList({ type, searchParams }: { type: "post" | "page";
                   <option value="delete">Delete permanently</option>
                 </>
               ) : (
-                <option value="trash">Move to Trash</option>
+                <>
+                  <option value="trash">Move to Trash</option>
+                  {type === "post" && can(session.role, "manage_categories") ? (
+                    <>
+                      <optgroup label="Add to category">
+                        {allCats.map((c) => <option key={c.id} value={`addcat:${c.id}`}>+ {c.name}</option>)}
+                      </optgroup>
+                      <optgroup label="Remove from category">
+                        {allCats.map((c) => <option key={c.id} value={`rmcat:${c.id}`}>− {c.name}</option>)}
+                      </optgroup>
+                      <option value="addtags">Add the tags typed here →</option>
+                    </>
+                  ) : null}
+                </>
               )}
             </select>
+            {type === "post" && !trashView && can(session.role, "manage_categories") ? (
+              <input type="text" name="bulk_tags" placeholder="tag one, tag two" aria-label="Tags to add to the selected posts" style={{ width: 150 }} />
+            ) : null}
             <button className="button">Apply</button>
             {type === "post" ? (
               <FilterByCategory categories={allCats} current={cat} />

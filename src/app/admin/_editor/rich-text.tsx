@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 /**
  * A contentEditable region holding inline HTML. Uncontrolled while typing (so the caret never
@@ -41,34 +41,42 @@ export function RichText({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return createElement(tag, {
-    ref: (el: HTMLElement | null) => {
+  const setRef = useCallback(
+    (el: HTMLElement | null) => {
       ref.current = el;
       elRef?.(el);
     },
-    className: `rich-text${className ? ` ${className}` : ""}`,
-    contentEditable: true,
-    suppressContentEditableWarning: true,
-    "data-placeholder": placeholder,
-    role: "textbox",
-    "aria-multiline": multiline || undefined,
-    "aria-label": placeholder,
-    onInput: (e: React.FormEvent<HTMLElement>) => onChange(e.currentTarget.innerHTML === "<br>" ? "" : e.currentTarget.innerHTML),
-    onKeyDown,
-    onFocus: () => {
-      if (multiline) document.execCommand("defaultParagraphSeparator", false, "p");
-      onFocus?.();
-    },
-    onPaste: (e: React.ClipboardEvent<HTMLElement>) => {
-      // Paste as plain text so no foreign styles or scripts come along.
-      e.preventDefault();
-      const t = e.clipboardData.getData("text/plain");
-      if (multiline && t.includes("\n\n")) {
-        const html = t.split(/\n{2,}/).map((p) => `<p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>")}</p>`).join("");
-        document.execCommand("insertHTML", false, html);
-      } else document.execCommand("insertText", false, t);
-    },
-  });
+    [elRef],
+  );
+
+  const Tag = tag as "div";
+  return (
+    <Tag
+      ref={setRef}
+      className={`rich-text${className ? ` ${className}` : ""}`}
+      contentEditable
+      suppressContentEditableWarning
+      data-placeholder={placeholder}
+      role="textbox"
+      aria-multiline={multiline || undefined}
+      aria-label={placeholder}
+      onInput={(e: React.FormEvent<HTMLElement>) => onChange(e.currentTarget.innerHTML === "<br>" ? "" : e.currentTarget.innerHTML)}
+      onKeyDown={onKeyDown}
+      onFocus={() => {
+        if (multiline) document.execCommand("defaultParagraphSeparator", false, "p");
+        onFocus?.();
+      }}
+      onPaste={(e: React.ClipboardEvent<HTMLElement>) => {
+        // Paste as plain text so no foreign styles or scripts come along.
+        e.preventDefault();
+        const t = e.clipboardData.getData("text/plain");
+        if (multiline && t.includes("\n\n")) {
+          const html = t.split(/\n{2,}/).map((p) => `<p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>")}</p>`).join("");
+          document.execCommand("insertHTML", false, html);
+        } else document.execCommand("insertText", false, t);
+      }}
+    />
+  );
 }
 
 export function placeCaretAtEnd(el: HTMLElement) {

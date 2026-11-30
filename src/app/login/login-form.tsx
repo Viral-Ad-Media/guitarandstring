@@ -1,13 +1,22 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
 export function LoginForm() {
   const router = useRouter();
+  const params = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const message = params.get("loggedout")
+    ? "You are now logged out."
+    : params.get("reset")
+      ? "Your password has been reset. You can now log in."
+      : params.get("checkemail")
+        ? "Check your email for the confirmation link, then visit the login page."
+        : null;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -17,30 +26,39 @@ export function LoginForm() {
     const { error } = await authClient.signIn.email({
       email: String(form.get("email")),
       password: String(form.get("password")),
+      rememberMe: form.get("rememberme") === "forever",
     });
     setPending(false);
     if (error) {
-      setError(error.message || "Invalid email or password.");
+      setError(error.status === 401 || /invalid/i.test(error.message ?? "") ? "The email address or password you entered is incorrect." : error.message || "Could not log in.");
       return;
     }
-    router.push("/admin");
+    const next = params.get("redirect_to");
+    router.push(next && next.startsWith("/admin") ? next : "/admin");
     router.refresh();
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-6 space-y-4">
-      <label className="block text-sm font-medium">
-        Email
-        <input name="email" type="email" required autoComplete="email" className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2" />
-      </label>
-      <label className="block text-sm font-medium">
-        Password
-        <input name="password" type="password" required autoComplete="current-password" className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2" />
-      </label>
-      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
-      <button disabled={pending} className="w-full rounded-lg bg-accent px-4 py-2 font-semibold text-white hover:bg-accent-strong disabled:opacity-60">
-        {pending ? "Signing in…" : "Sign in"}
-      </button>
-    </form>
+    <>
+      {error ? <div id="login_error" role="alert"><strong>Error:</strong> {error} <Link href="/login/lost-password">Lost your password?</Link></div> : null}
+      {message && !error ? <p className="message">{message}</p> : null}
+      <form onSubmit={onSubmit} name="loginform">
+        <p>
+          <label htmlFor="user_login">Email Address</label>
+          <input id="user_login" name="email" type="email" required autoComplete="username" autoFocus />
+        </p>
+        <p>
+          <label htmlFor="user_pass">Password</label>
+          <input id="user_pass" name="password" type="password" required autoComplete="current-password" />
+        </p>
+        <p className="forgetmenot">
+          <label><input name="rememberme" type="checkbox" value="forever" defaultChecked /> Remember Me</label>
+        </p>
+        <p className="submit">
+          <button type="submit" className="button-primary" disabled={pending}>{pending ? "Logging in…" : "Log In"}</button>
+        </p>
+      </form>
+      <p id="nav"><Link href="/login/lost-password">Lost your password?</Link></p>
+    </>
   );
 }

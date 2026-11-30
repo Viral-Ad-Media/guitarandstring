@@ -3,6 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { sendMail } from "@/lib/mail";
 import { site } from "@/lib/site";
 
 /**
@@ -28,6 +29,18 @@ export const auth = betterAuth({
     // Only admins created with `pnpm admin:create` can sign in. No public sign-up.
     disableSignUp: true,
     minPasswordLength: 12,
+    // "Lost your password?" Links expire after an hour and sign the user out everywhere once used.
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+      await sendMail({
+        to: user.email,
+        subject: `[${site.name}] Password Reset`,
+        text: `Someone has requested a password reset for the following account:\n\nSite Name: ${site.name}\nUsername: ${user.email}\n\nIf this was a mistake, ignore this email and nothing will happen.\n\nTo reset your password, visit the following address (valid for one hour):\n\n${url}\n`,
+        html: `<p>Someone has requested a password reset for the following account:</p><p>Site Name: ${esc(site.name)}<br>Username: ${esc(user.email)}</p><p>If this was a mistake, ignore this email and nothing will happen.</p><p>To reset your password, visit the following address (valid for one hour):</p><p><a href="${esc(url)}">${esc(url)}</a></p>`,
+      });
+    },
   },
   user: {
     additionalFields: {

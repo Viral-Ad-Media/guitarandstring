@@ -87,6 +87,12 @@ export function BlockEditor({
   const [slash, setSlash] = useState<{ blockId: string; q: string } | null>(null);
   const refs = useRef(new Map<string, HTMLElement>());
   const history = useRef<{ stack: Doc[]; index: number; timer?: ReturnType<typeof setTimeout> }>({ stack: [], index: -1 });
+  // Mirrors history.current for rendering the undo/redo buttons.
+  const [hist, setHist] = useState({ index: 0, length: 1 });
+  const syncHist = useCallback(() => {
+    const h = history.current;
+    setHist({ index: h.index, length: h.stack.length });
+  }, []);
   const autosaveKey = `wp-autosave-${post.type}-${id ?? "new"}`;
 
   // ---------- load ----------
@@ -105,6 +111,8 @@ export function BlockEditor({
       categoryIds: selectedCategoryIds,
       tags,
     };
+    // Parsing needs the browser's DOMParser, so the document is built after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDoc(initial);
     history.current = { stack: [initial], index: 0 };
     try {
@@ -129,18 +137,20 @@ export function BlockEditor({
       const push = () => {
         h.stack = h.stack.slice(0, h.index + 1).concat(next).slice(-100);
         h.index = h.stack.length - 1;
+        queueMicrotask(syncHist);
       };
       if (opts.coalesce) h.timer = setTimeout(push, 500);
       else push();
       return next;
     });
     setDirty(true);
-  }, []);
+  }, [syncHist]);
 
   const undo = () => {
     const h = history.current;
     if (h.index <= 0) return;
     h.index--;
+    syncHist();
     setDoc(h.stack[h.index]);
     setDirty(true);
   };
@@ -148,6 +158,7 @@ export function BlockEditor({
     const h = history.current;
     if (h.index >= h.stack.length - 1) return;
     h.index++;
+    syncHist();
     setDoc(h.stack[h.index]);
     setDirty(true);
   };
@@ -320,7 +331,9 @@ export function BlockEditor({
 
   // Ctrl/Cmd+S saves, Ctrl/Cmd+Z undoes, like the block editor.
   const saveRef = useRef(save);
-  saveRef.current = save;
+  useEffect(() => {
+    saveRef.current = save;
+  });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.metaKey || e.ctrlKey;
@@ -574,8 +587,8 @@ export function BlockEditor({
           <button type="button" className={`editor-icon-btn inserter-toggle${inserterOpen ? " is-pressed" : ""}`} aria-label="Toggle block inserter" aria-pressed={inserterOpen} onClick={() => setInserterOpen(!inserterOpen)}>
             <Icon.plus />
           </button>
-          <button type="button" className="editor-icon-btn" aria-label="Undo" onClick={undo} disabled={history.current.index <= 0}>↶</button>
-          <button type="button" className="editor-icon-btn" aria-label="Redo" onClick={redo} disabled={history.current.index >= history.current.stack.length - 1}>↷</button>
+          <button type="button" className="editor-icon-btn" aria-label="Undo" onClick={undo} disabled={hist.index <= 0}>↶</button>
+          <button type="button" className="editor-icon-btn" aria-label="Redo" onClick={redo} disabled={hist.index >= hist.length - 1}>↷</button>
         </div>
         <div className="edit-post-header__center">
           <span className="doc-title">{doc.title || "No title"}</span>
