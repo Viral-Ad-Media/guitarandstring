@@ -22,7 +22,7 @@ export type PostListItem = Awaited<ReturnType<typeof getPublishedPosts>>[number]
 export async function getPublishedPosts(opts: { lang?: "en" | "es"; limit?: number } = {}) {
   "use cache";
   cacheTag(CONTENT_TAG);
-  cacheLife("hours");
+  cacheLife("days");
   const where = and(
     eq(posts.status, "published"),
     eq(posts.type, "post"),
@@ -35,7 +35,7 @@ export async function getPublishedPosts(opts: { lang?: "en" | "es"; limit?: numb
 export async function getPublishedBySlug(slug: string) {
   "use cache";
   cacheTag(CONTENT_TAG);
-  cacheLife("hours");
+  cacheLife("days");
   const [post] = await db
     .select()
     .from(posts)
@@ -53,7 +53,7 @@ export async function getPublishedBySlug(slug: string) {
 export async function getCategoryWithPosts(slug: string) {
   "use cache";
   cacheTag(CONTENT_TAG);
-  cacheLife("hours");
+  cacheLife("days");
   const [category] = await db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
   if (!category) return null;
   const ids = db
@@ -71,7 +71,7 @@ export async function getCategoryWithPosts(slug: string) {
 export async function getAllCategories() {
   "use cache";
   cacheTag(CONTENT_TAG);
-  cacheLife("hours");
+  cacheLife("days");
   return db.select().from(categories).orderBy(categories.name);
 }
 
@@ -79,7 +79,7 @@ export async function getAllCategories() {
 export async function getAllPublicSlugs() {
   "use cache";
   cacheTag(CONTENT_TAG);
-  cacheLife("hours");
+  cacheLife("days");
   const p = await db
     .select({ slug: posts.slug, updatedAt: posts.updatedAt })
     .from(posts)
@@ -92,7 +92,7 @@ export async function getAllPublicSlugs() {
 export async function getPostsBySlugs(slugs: string[]) {
   "use cache";
   cacheTag(CONTENT_TAG);
-  cacheLife("hours");
+  cacheLife("days");
   if (slugs.length === 0) return [];
   const rows = await db
     .select(listColumns)
@@ -105,7 +105,7 @@ export async function getPostsBySlugs(slugs: string[]) {
 export async function getContentCounts() {
   "use cache";
   cacheTag(CONTENT_TAG);
-  cacheLife("hours");
+  cacheLife("days");
   const rows = await db
     .select({ id: posts.id, lang: posts.lang })
     .from(posts)
@@ -131,7 +131,7 @@ export async function getContentCounts() {
 export async function getRelatedPosts(postId: number, categorySlugs: string[], lang: "en" | "es", limit = 3) {
   "use cache";
   cacheTag(CONTENT_TAG);
-  cacheLife("hours");
+  cacheLife("days");
   if (categorySlugs.length === 0) return [];
   const catIds = db.select({ id: categories.id }).from(categories).where(inArray(categories.slug, categorySlugs));
   const ids = db
