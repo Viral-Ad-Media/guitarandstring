@@ -1,28 +1,11 @@
-import { eq } from "drizzle-orm";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { db } from "@/db";
-import { categories, postCategories, posts } from "@/db/schema";
-import { requireAdmin } from "@/lib/session";
-import { PostEditor } from "./post-editor";
+import { EditorPage } from "../../_editor/editor-page";
 
-export default async function EditPostPage({ params }: PageProps<"/admin/posts/[id]">) {
-  await requireAdmin();
+export const metadata: Metadata = { title: "Edit Post" };
+
+export default async function EditPage({ params }: { params: Promise<{ id: string }> }) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
-
-  const [post] = await db.select().from(posts).where(eq(posts.id, id));
-  if (!post) notFound();
-  const allCategories = await db.select().from(categories).orderBy(categories.name);
-  const selected = await db
-    .select({ id: postCategories.categoryId })
-    .from(postCategories)
-    .where(eq(postCategories.postId, id));
-
-  return (
-    <PostEditor
-      post={post}
-      categories={allCategories}
-      selectedCategoryIds={selected.map((s) => s.id)}
-    />
-  );
+  return <EditorPage type="post" id={id} />;
 }

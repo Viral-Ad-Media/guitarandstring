@@ -1,0 +1,118 @@
+/*
+ * Styles for blocks made in the admin editor: table of contents, affiliate product box, columns,
+ * buttons, gallery and video embeds. Loaded by the public site and by the admin editor preview,
+ * so a block looks the same in both. Unlayered on purpose, so it wins over the prose styles.
+ */
+
+/* ---------- Table of contents ---------- */
+.toc {
+  margin: 1.75em 0;
+  padding: 1.1em 1.4em;
+  border: 1px solid var(--border, #dcdcde);
+  border-left: 4px solid var(--accent, #2271b1);
+  border-radius: 10px;
+  background: var(--surface, #f6f7f7);
+}
+.toc .toc-title { margin: 0 0 .5em; font-weight: 700; font-size: .95em; letter-spacing: .02em; }
+.toc ul { margin: 0; padding-left: 1.2em; list-style: decimal; }
+.toc li { margin: .25em 0; padding: 0; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+
+/* ---------- Affiliate product box ---------- */
+.aff-box {
+  --aff-accent: #e8590c;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) 1fr;
+  gap: 1.25rem 1.5rem;
+  align-items: center;
+  margin: 2em 0;
+  padding: 1.25rem;
+  border-radius: 14px;
+  background: var(--card, #fff);
+  color: inherit;
+}
+.aff-box.aff-style-card { border: 1px solid var(--border, #dcdcde); }
+.aff-box.aff-style-shadow { box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .25); border: 1px solid rgba(0, 0, 0, .04); }
+.aff-box.aff-style-outline { border: 2px solid var(--aff-accent); }
+.aff-box.aff-style-tinted { background: color-mix(in srgb, var(--aff-accent) 8%, var(--card, #fff)); border: 1px solid color-mix(in srgb, var(--aff-accent) 30%, transparent); }
+.aff-box.aff-layout-vertical { grid-template-columns: 1fr; text-align: center; max-width: 380px; margin-inline: auto; }
+.aff-box.aff-layout-vertical .aff-image { max-width: 240px; margin: 0 auto; }
+.aff-box.aff-layout-vertical .aff-lists { text-align: left; }
+.aff-box.aff-layout-compact { grid-template-columns: 96px 1fr auto; padding: .9rem 1rem; gap: 1rem; }
+.aff-box.aff-layout-compact .aff-desc, .aff-box.aff-layout-compact .aff-lists { display: none; }
+.aff-box .aff-badge {
+  position: absolute; top: -12px; left: 16px; padding: .2em .75em; border-radius: 999px;
+  background: var(--aff-accent); color: #fff; font-size: .75rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+}
+.aff-box .aff-image { display: block; border-radius: 10px; overflow: hidden; background: #fff; }
+.aff-box .aff-image img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; margin: 0; }
+.aff-box .aff-body > * { margin: 0; }
+.aff-box .aff-body > * + * { margin-top: .5rem; }
+.aff-box .aff-title { font-size: 1.2em; font-weight: 700; line-height: 1.25; }
+.aff-box .aff-rating { color: #f59f00; font-size: .95em; letter-spacing: .05em; }
+.aff-box .aff-rating .aff-rating-num { color: var(--muted, #646970); margin-left: .35em; letter-spacing: 0; }
+.aff-box .aff-desc { font-size: .95em; line-height: 1.55; }
+.aff-box .aff-lists { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem 1rem; }
+.aff-box ul.aff-pros, .aff-box ul.aff-cons { margin: 0; padding: 0; list-style: none; font-size: .9em; }
+.aff-box ul.aff-pros li, .aff-box ul.aff-cons li { margin: .2em 0; padding-left: 1.3em; position: relative; }
+.aff-box ul.aff-pros li::before { content: "✓"; position: absolute; left: 0; color: #2b8a3e; font-weight: 700; }
+.aff-box ul.aff-cons li::before { content: "✕"; position: absolute; left: 0; color: #c92a2a; font-weight: 700; }
+.aff-box .aff-price { font-size: 1.15em; font-weight: 700; }
+.aff-box .aff-button {
+  display: inline-block; padding: .7em 1.3em; border-radius: 8px; font-weight: 700; text-decoration: none !important;
+  background: var(--aff-accent); color: #fff !important; border: 2px solid var(--aff-accent); transition: filter .15s;
+}
+.aff-box .aff-button:hover { filter: brightness(.92); }
+.aff-box.aff-btn-outline .aff-button { background: transparent; color: var(--aff-accent) !important; }
+.aff-box.aff-btn-pill .aff-button { border-radius: 999px; }
+.aff-box.aff-btn-full .aff-button { display: block; text-align: center; }
+.aff-box .aff-disclosure { font-size: .75em; color: var(--muted, #646970); }
+@media (max-width: 600px) {
+  .aff-box, .aff-box.aff-layout-compact { grid-template-columns: 1fr; text-align: center; }
+  .aff-box .aff-image { max-width: 220px; margin: 0 auto; }
+  .aff-box .aff-lists { grid-template-columns: 1fr; text-align: left; }
+}
+
+/* ---------- Columns ---------- */
+.columns { display: grid; gap: 1.5rem; margin: 1.75em 0; }
+.columns.columns-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.columns.columns-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.columns .column > :first-child { margin-top: 0; }
+.columns .column > :last-child { margin-bottom: 0; }
+@media (max-width: 700px) { .columns.columns-2, .columns.columns-3 { grid-template-columns: 1fr; } }
+
+/* ---------- Buttons ---------- */
+.buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5em 0; }
+.buttons.buttons-center { justify-content: center; }
+.buttons.buttons-right { justify-content: flex-end; }
+.buttons .btn {
+  --btn-color: var(--accent, #2271b1);
+  display: inline-block; padding: .7em 1.4em; border-radius: 8px; font-weight: 600; text-decoration: none !important;
+  border: 2px solid var(--btn-color); background: var(--btn-color); color: #fff !important;
+}
+.buttons .btn.btn-outline { background: transparent; color: var(--btn-color) !important; }
+.buttons .btn.btn-pill { border-radius: 999px; }
+.buttons .btn:hover { filter: brightness(.92); }
+
+/* ---------- Gallery ---------- */
+.gallery { display: grid; gap: .75rem; margin: 1.75em 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gallery.gallery-columns-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gallery.gallery-columns-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gallery figure.gallery-item { margin: 0; }
+.gallery figure.gallery-item img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; margin: 0; display: block; }
+.gallery figure.gallery-item figcaption { font-size: .8em; text-align: center; margin-top: .35em; }
+@media (max-width: 600px) { .gallery, .gallery.gallery-columns-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Embeds ---------- */
+figure.embed { margin: 1.75em 0; }
+figure.embed .embed-wrapper { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; }
+figure.embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+figure.embed figcaption { text-align: center; font-size: .85em; }
+
+/* ---------- Alignment ---------- */
+.has-text-align-center { text-align: center; }
+.has-text-align-right { text-align: right; }
+figure.image.aligncenter { text-align: center; }
+figure.image.aligncenter img { margin-inline: auto; }

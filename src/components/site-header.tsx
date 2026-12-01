@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { site } from "@/lib/site";
 
-export function SiteHeader() {
+/** `nav` comes from Appearance → Menus in the dashboard; falls back to the built-in menu. */
+export function SiteHeader({ nav = site.nav }: { nav?: readonly { href: string; label: string }[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -35,7 +36,7 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-7 text-[15px] font-medium md:flex">
-          {site.nav.map((item) => (
+          {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -69,7 +70,7 @@ export function SiteHeader() {
       {open ? (
         <div id="menu-sheet" className="menu-sheet md:hidden">
           <nav aria-label="Main" className="wrap pt-2">
-            {site.nav.map((item) => (
+            {nav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}

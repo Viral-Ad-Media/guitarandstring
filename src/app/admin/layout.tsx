@@ -1,25 +1,39 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { and, eq, lt, or, isNull } from "drizzle-orm";
 import { Suspense } from "react";
-import { SignOutButton } from "./sign-out-button";
+import { db } from "@/db";
+import { posts } from "@/db/schema";
+import { requireUser } from "@/lib/session";
+import { readSettings } from "@/lib/settings";
+import { AdminFrame } from "./_components/admin-frame";
+import "./admin.css";
+import "../content-blocks.css";
 
-export const metadata: Metadata = { title: "Admin", robots: { index: false } };
+export const metadata: Metadata = { title: { default: "Dashboard", template: "%s ‹ Admin" }, robots: { index: false } };
+
+async function Chrome({ children }: { children: React.ReactNode }) {
+  const session = await requireUser();
+  const settings = await readSettings();
+  const low = await db
+    .select({ id: posts.id })
+    .from(posts)
+    .where(and(eq(posts.type, "post"), eq(posts.status, "published"), or(isNull(posts.seoScore), lt(posts.seoScore, settings.seoMinScore))));
+  return (
+    <AdminFrame
+      user={{ name: session.user.name, email: session.user.email }}
+      role={session.role}
+      siteName={settings.blogname}
+      belowThreshold={low.length}
+    >
+      {children}
+    </AdminFrame>
+  );
+}
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link href="/admin" className="font-serif text-lg font-semibold">Guitar &amp; String admin</Link>
-          <div className="flex items-center gap-4 text-sm">
-            <Link href="/" className="text-muted hover:text-foreground">View site</Link>
-            <SignOutButton />
-          </div>
-        </div>
-      </header>
-      <div className="mx-auto max-w-6xl px-4 py-8">
-        <Suspense fallback={<p className="text-muted">Loading…</p>}>{children}</Suspense>
-      </div>
-    </div>
+    <Suspense fallback={<div className="wp-admin" />}>
+      <Chrome>{children}</Chrome>
+    </Suspense>
   );
 }
