@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { categories, postCategories, posts } from "@/db/schema";
@@ -153,6 +153,37 @@ export async function getRelatedPosts(postId: number, categorySlugs: string[], l
     .limit(limit + 1);
   return items.filter((p) => p.id !== postId).slice(0, limit);
 }
+
+/**
+ * Every published post for the blog index, with its topic slugs and reading time.
+ * Words are counted in the database so the list never loads full article bodies.
+ */
+export async function getBlogPosts() {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife("hours");
+  const rows = await db
+    .select({
+      ...listColumns,
+      words: sql<number>`coalesce(array_length(regexp_split_to_array(trim(regexp_replace(${posts.contentHtml}, '<[^>]+>', ' ', 'g')), '\\s+'), 1), 0)`.mapWith(
+        Number,
+      ),
+    })
+    .from(posts)
+    .where(and(eq(posts.status, "published"), eq(posts.type, "post")))
+    .orderBy(desc(posts.publishedAt), desc(posts.id));
+  const links = await db
+    .select({ postId: postCategories.postId, slug: categories.slug })
+    .from(postCategories)
+    .innerJoin(categories, eq(categories.id, postCategories.categoryId));
+  return rows.map(({ words, ...r }) => ({
+    ...r,
+    minutes: Math.max(1, Math.round(words / 230)),
+    topics: links.filter((l) => l.postId === r.id).map((l) => l.slug),
+  }));
+}
+
+export type BlogPost = Awaited<ReturnType<typeof getBlogPosts>>[number];
 
 /** Rough reading time in minutes, from the stored HTML. */
 export function readingMinutes(html: string) {

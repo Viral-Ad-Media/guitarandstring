@@ -12,3 +12,11 @@ export const site = {
     { href: "/spanish", label: "Español" },
   ],
 } as const;
+
+/** The string-care how-tos, in the order a new player should read them. */
+export const stringCareSlugs = [
+  "how-to-change-guitar-strings-beginners",
+  "how-to-change-guitar-strings",
+  "how-to-choose-guitar-string-gauge",
+  "coated-vs-uncoated-guitar-strings",
+];

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleLayout } from "@/components/article-layout";
 import { PostGrid } from "@/components/post-card";
 import { getAllPublicSlugs, getCategoryWithPosts, getPublishedBySlug, getRelatedPosts, readingMinutes } from "@/lib/content";
 import { site } from "@/lib/site";
@@ -119,11 +120,14 @@ export default async function SlugPage({ params }: PageProps<"/[slug]">) {
             ) : null}
           </header>
           <div className="wrap mt-12 md:mt-16">
-            <div
-              className="article-body prose prose-stone mx-auto max-w-3xl dark:prose-invert prose-headings:font-serif prose-headings:tracking-tight prose-h2:mt-14 prose-h2:text-[30px] prose-h3:text-[22px] prose-p:text-ink-soft prose-li:text-ink-soft prose-a:text-accent prose-a:font-medium prose-strong:text-foreground"
-              // Content is sanitized with sanitizePostHtml before it is stored.
-              dangerouslySetInnerHTML={{ __html: post.contentHtml }}
-            />
+            {/* `rail` is where a table of contents will go once posts can turn one on. */}
+            <ArticleLayout rail={null}>
+              <div
+                className="article-body prose prose-stone max-w-none dark:prose-invert prose-headings:font-serif prose-headings:tracking-tight prose-h2:mt-14 prose-h2:text-[30px] prose-h3:text-[22px] prose-p:text-ink-soft prose-li:text-ink-soft prose-a:text-accent prose-a:font-medium prose-strong:text-foreground"
+                // Content is sanitized with sanitizePostHtml before it is stored.
+                dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+              />
+            </ArticleLayout>
           </div>
         </article>
 
