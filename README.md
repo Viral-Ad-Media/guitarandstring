@@ -20,7 +20,7 @@ Sign in at `/login`, then edit posts at `/admin`. Public sign-up is turned off, 
 ## Deploying on Vercel
 
 1. In Vercel, add the Neon integration from the Storage tab and connect it to this project for Production and Preview. It sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`, and gives each Preview deployment its own Neon branch.
-2. In Project Settings → Environment Variables, add `BETTER_AUTH_SECRET` (output of `openssl rand -hex 32`) for Production and Preview. Once a custom domain is attached, also set `BETTER_AUTH_URL` and `NEXT_PUBLIC_SITE_URL` to it, e.g. `https://guitarandstring.com`. Until then sign-in uses the Vercel URL.
+2. In Project Settings → Environment Variables, add `BETTER_AUTH_SECRET` (output of `openssl rand -hex 32`) for Production and Preview. Set `BETTER_AUTH_URL` to `https://www.guitarandstring.com`. Canonical URLs, the sitemap and robots.txt already default to that address (the bare domain redirects to www in Vercel); set `NEXT_PUBLIC_SITE_URL` only if the primary domain changes. A `*.vercel.app` value is ignored, and the `guitarandstring.vercel.app` address redirects public pages to the real domain.
 3. Deploy. On Vercel, `pnpm build` first runs `scripts/prepare-db.ts`, which applies migrations and loads any missing articles from `content/`, then builds. Both steps are safe to repeat.
 4. Create your admin login once, from your machine with the production `DATABASE_URL` in `.env.local`: `pnpm admin:create --email … --name …`
 

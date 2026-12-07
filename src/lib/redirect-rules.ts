@@ -27,3 +27,8 @@ export async function followRedirect(path: string) {
   if (rule.code === 301 || rule.code === 308) permanentRedirect(rule.destination);
   redirect(rule.destination);
 }
+
+/** Paths the redirect manager sends elsewhere (or marks 410 gone), so the sitemap can leave them out. */
+export async function getRedirectSources() {
+  return (await enabledRules()).map((r) => r.source);
+}
