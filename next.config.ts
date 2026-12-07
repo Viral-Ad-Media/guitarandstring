@@ -1,17 +1,6 @@
 import type { NextConfig } from "next";
-
-/** Old WordPress URLs that moved. Keeps links and search rankings working. */
-const legacySlugs: Record<string, string> = {
-  "best-guitar-amps-2023": "best-guitar-amps-2026",
-  "best-electric-guitars-2023": "best-electric-guitars-2026",
-  "best-acoustic-guitars-2023": "best-acoustic-guitars-2026",
-  "best-capo-for-guitar-2023": "best-capo-for-guitar-2026",
-  "electric-guitar-strings-2023": "electric-guitar-strings-2026",
-  "guitar-wireless-systems-2023": "guitar-wireless-systems-202",
-  "best-acoustic-bass-guitar": "best-acoustic-bass-guitars",
-  "best-acoustic-guitar-strings-for-beginners": "best-acoustic-guitar-strings-2026",
-  "mejores-guitarras-acusticas-2023": "mejores-guitarras-acusticas-2026",
-};
+import { legacySitemapSources, legacySlugs } from "./src/lib/legacy-urls";
+import { site } from "./src/lib/site";
 
 /**
  * Rules from the dashboard's redirect manager, read once per build so they answer with a real
@@ -64,6 +53,16 @@ const nextConfig: NextConfig = {
       { source: "/category/:slug", destination: "/:slug", permanent: true },
       { source: "/wp-content/uploads/:path*", destination: "/uploads/:path*", permanent: true },
       { source: "/feed", destination: "/blog", permanent: false },
+      // Old WordPress / Rank Math sitemaps all point at the one sitemap this site serves.
+      ...legacySitemapSources.map((source) => ({ source, destination: "/sitemap.xml", permanent: true })),
+      // The vercel.app address serves the same pages as the real domain. Send readers and crawlers to
+      // the real domain so only one copy gets indexed. Sign-in and the dashboard keep working there.
+      {
+        source: "/:path((?!admin|login|api|_next|media).*)",
+        has: [{ type: "host" as const, value: "guitarandstring.vercel.app" }],
+        destination: `${site.url}/:path`,
+        permanent: true,
+      },
       ...Object.entries(legacySlugs).map(([from, to]) => ({ source: `/${from}`, destination: `/${to}`, permanent: true })),
       ...(await managedRedirects()),
     ];
