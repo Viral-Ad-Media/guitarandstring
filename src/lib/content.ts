@@ -161,7 +161,7 @@ export async function getRelatedPosts(postId: number, categorySlugs: string[], l
 export async function getBlogPosts() {
   "use cache";
   cacheTag(CONTENT_TAG);
-  cacheLife("hours");
+  cacheLife("days");
   const rows = await db
     .select({
       ...listColumns,

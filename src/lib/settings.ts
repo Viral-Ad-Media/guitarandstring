@@ -48,6 +48,6 @@ export async function readSettings(): Promise<SiteSettings> {
 export async function getSiteSettings(): Promise<SiteSettings> {
   "use cache";
   cacheTag(SETTINGS_TAG);
-  cacheLife("hours");
+  cacheLife("days");
   return parseSettings(await db.select().from(settings));
 }

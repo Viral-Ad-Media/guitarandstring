@@ -28,6 +28,12 @@ export async function followRedirect(path: string) {
   redirect(rule.destination);
 }
 
+/** The enabled rule for a path, or null. Used by the route handler that answers deeper legacy URLs. */
+export async function findRedirectRule(path: string) {
+  const source = normalizeSource(path);
+  return (await enabledRules()).find((r) => r.source === source) ?? null;
+}
+
 /** Paths the redirect manager sends elsewhere (or marks 410 gone), so the sitemap can leave them out. */
 export async function getRedirectSources() {
   return (await enabledRules()).map((r) => r.source);

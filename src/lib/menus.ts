@@ -71,6 +71,6 @@ export async function readMenus() {
 export async function getMenus(): Promise<Menus> {
   "use cache";
   cacheTag(SETTINGS_TAG);
-  cacheLife("hours");
+  cacheLife("days");
   return parseMenus(await db.select().from(settings).where(inArray(settings.key, KEYS)));
 }
