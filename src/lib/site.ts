@@ -24,6 +24,13 @@ export const site = {
   description:
     "Guitar gear guides, string advice and how-tos for players of every level.",
   logo: "/uploads/2023/01/guitarandstring.png",
+  /** Default link-preview image (Facebook, X, Slack, iMessage…). Source: scripts/brand/og.html. */
+  shareImage: {
+    url: "/og-default.png",
+    width: 1200,
+    height: 630,
+    alt: "Guitar and String: gear guides and how-tos for guitar players",
+  },
   nav: [
     { href: "/acoustic", label: "Acoustic" },
     { href: "/electric", label: "Electric" },

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed square for iOS and Android masks: the platform rounds the corners. Mark sits in the 80% safe zone. -->
+  <rect width="512" height="512" fill="#211b17"/>
+  <circle cx="256" cy="256" r="136" fill="none" stroke="#f6efe6" stroke-width="22"/>
+  <circle cx="256" cy="256" r="68" fill="#f0a052"/>
+  <path d="M209 0v512M228 0v512M247 0v512M265 0v512M284 0v512M303 0v512" stroke="#f6efe6" stroke-width="5" opacity="0.85"/>
+</svg>

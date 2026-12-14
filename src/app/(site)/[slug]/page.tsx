@@ -30,7 +30,9 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
         type: post.type === "post" ? "article" : "website",
         title: post.title,
         description: post.seoDescription ?? post.excerpt,
-        images: post.featuredImage ? [post.featuredImage] : undefined,
+        // A page-level openGraph replaces the layout one, so restate the site name and default image.
+        siteName: site.name,
+        images: post.featuredImage ? [post.featuredImage] : [site.shareImage],
         locale: post.lang === "es" ? "es_ES" : "en_US",
       },
     };
